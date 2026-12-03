@@ -25,7 +25,7 @@
 //! - `register_client_commands` declares `/autologin` and `/autoregister`
 //!   (with their subcommands) to the chat tree, each usage carrying an
 //!   executor, so they colour and complete instead of showing red while
-//!   typing. `/al` is a short alias for `/autologin`, and
+//!   typing. `/al` and `/lmi` are short aliases for `/autologin`, and
 //!   `/autologin allow` records consent for the server the player is on.
 //!   The executors are plain functions: they use the module-level state
 //!   below, never borrow the registration event.
@@ -60,7 +60,7 @@
 use mod_api::text::TextStyle;
 use mod_api::{
     self, ClientChatReceivedEvent, ClientHost, ClientPlayerLoggingInEvent, ClientTickPreEvent,
-    Command, CommandArgumentValue, CommandInvocation, Flow, Hooks, Host,
+    Command, CommandArgument, CommandArgumentValue, CommandInvocation, Flow, Hooks, Host,
     RegisterClientCommandsEvent, Registrar, RegistrationContext, SettingChangedEvent, SettingKey,
     SettingSpec, SettingValue, Text,
 };
@@ -389,14 +389,21 @@ fn poll_boss_bars(host: &dyn ClientHost, server: &str, player: &str) {
     *seen = current;
 }
 
-/// Send one branded chat line: amber (#dc8d2c), bold. `TextStyle` is
-/// `#[non_exhaustive]`, so it is built from its default and the two fields
-/// set, not from a struct literal.
+/// Send one branded chat line: the tag in amber (#dc8d2c), bold, and the
+/// message body in moon grey (#c3c6cf), two spans in one line. Built in
+/// the glue `say()` helper only; the engine keeps returning plain lines.
+/// `TextStyle` is `#[non_exhaustive]`, so it is built from its default
+/// and the fields set, not from a struct literal.
 fn say(host: &mut dyn ClientHost, line: &str) {
-    let mut style = TextStyle::default();
-    style.color = Some("#dc8d2c".to_string());
-    style.bold = Some(true);
-    let _ = host.chat_line(Text::literal(format!("[LetMeIn] {line}")).with_style(style));
+    let mut tag_style = TextStyle::default();
+    tag_style.color = Some("#dc8d2c".to_string());
+    tag_style.bold = Some(true);
+    let mut body_style = TextStyle::default();
+    body_style.color = Some("#c3c6cf".to_string());
+    let text = Text::literal("[LetMeIn] ")
+        .with_style(tag_style)
+        .append(Text::literal(line).with_style(body_style));
+    let _ = host.chat_line(text);
 }
 
 /// Send the engine's answer: the command (slash first) and its chat lines.
@@ -429,6 +436,18 @@ fn render_argument(value: &CommandArgumentValue) -> String {
     }
 }
 
+/// Rebuild the typed command line from a v3 invocation, WITH a leading
+/// slash: the engine's `command()` strips an optional `/` and answers the
+/// bare root, so the rebuilt line keeps the slash exactly as typed.
+fn rebuild_command_line(literals: &[String], arguments: &[CommandArgument]) -> String {
+    let mut line = format!("/{}", literals.join(" "));
+    for argument in arguments {
+        line.push(' ');
+        line.push_str(&render_argument(&argument.value));
+    }
+    line
+}
+
 /// One registered usage's executor: rebuild the command line the engine
 /// answers (`"/" + literals + rendered arguments`, exactly as the player
 /// typed it) and run it like the old `command` hook did, including the
@@ -440,11 +459,7 @@ fn execute_command(host: &mut dyn ClientHost, invocation: &CommandInvocation) ->
     }
     let key = current_key(host);
     load(host);
-    let mut line = format!("/{}", invocation.literals.join(" "));
-    for argument in &invocation.arguments {
-        line.push(' ');
-        line.push_str(&render_argument(&argument.value));
-    }
+    let line = rebuild_command_line(&invocation.literals, &invocation.arguments);
     let mut out = engine::command(key.as_ref().map(|(s, p)| (s.as_str(), p.as_str())), &line)?;
     // On a Friends world there is no key: the engine's "Not on a
     // server." would mislead, so say why nothing happens instead.
@@ -460,6 +475,36 @@ fn execute_command(host: &mut dyn ClientHost, invocation: &CommandInvocation) ->
     persist(host);
     Some(0)
 }
+
+/// Every usage the engine answers: `/autologin` and `/autoregister`, plus
+/// the `/al` and `/lmi` short aliases with the same subcommands.
+const REGISTERED_USAGES: &[&str] = &[
+    "autologin",
+    "autologin allow",
+    "autologin set <password:text>",
+    "autologin status",
+    "autologin help",
+    "autologin toggle <which:word>",
+    "autologin delay <seconds:integer>",
+    "autologin pattern <which:word> <pattern:text>",
+    "autoregister",
+    "al",
+    "al allow",
+    "al set <password:text>",
+    "al status",
+    "al help",
+    "al toggle <which:word>",
+    "al delay <seconds:integer>",
+    "al pattern <which:word> <pattern:text>",
+    "lmi",
+    "lmi allow",
+    "lmi set <password:text>",
+    "lmi status",
+    "lmi help",
+    "lmi toggle <which:word>",
+    "lmi delay <seconds:integer>",
+    "lmi pattern <which:word> <pattern:text>",
+];
 
 #[mod_api::sunrise_mod]
 impl Hooks for Mod {
@@ -502,60 +547,13 @@ impl Hooks for Mod {
     ) {
         // The usages the engine answers, each with its executor attached,
         // so the chat box colours, completes and lists them as the game's
-        // own instead of showing red.
-        event
-            .commands
-            .push(Command::new("autologin").executes_client(execute_command));
-        event
-            .commands
-            .push(Command::new("autologin allow").executes_client(execute_command));
-        event
-            .commands
-            .push(Command::new("autologin set <password:text>").executes_client(execute_command));
-        event
-            .commands
-            .push(Command::new("autologin status").executes_client(execute_command));
-        event
-            .commands
-            .push(Command::new("autologin help").executes_client(execute_command));
-        event
-            .commands
-            .push(Command::new("autologin toggle <which:word>").executes_client(execute_command));
-        event.commands.push(
-            Command::new("autologin delay <seconds:integer>").executes_client(execute_command),
-        );
-        event.commands.push(
-            Command::new("autologin pattern <which:word> <pattern:text>")
-                .executes_client(execute_command),
-        );
-        event
-            .commands
-            .push(Command::new("autoregister").executes_client(execute_command));
-        // /al is the short alias for /autologin, with the same subcommands.
-        event
-            .commands
-            .push(Command::new("al").executes_client(execute_command));
-        event
-            .commands
-            .push(Command::new("al allow").executes_client(execute_command));
-        event
-            .commands
-            .push(Command::new("al set <password:text>").executes_client(execute_command));
-        event
-            .commands
-            .push(Command::new("al status").executes_client(execute_command));
-        event
-            .commands
-            .push(Command::new("al help").executes_client(execute_command));
-        event
-            .commands
-            .push(Command::new("al toggle <which:word>").executes_client(execute_command));
-        event
-            .commands
-            .push(Command::new("al delay <seconds:integer>").executes_client(execute_command));
-        event.commands.push(
-            Command::new("al pattern <which:word> <pattern:text>").executes_client(execute_command),
-        );
+        // own instead of showing red. One list, so the test can prove every
+        // registered usage is answered by the engine.
+        for usage in REGISTERED_USAGES {
+            event
+                .commands
+                .push(Command::new(usage).executes_client(execute_command));
+        }
     }
 
     fn client_chat_received(
@@ -653,5 +651,46 @@ impl Hooks for Mod {
         // off-server tick.
         engine::new_connection();
         persist(host);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rebuild_command_line_has_leading_slash() {
+        assert_eq!(
+            rebuild_command_line(&["autologin".to_string(), "status".to_string()], &[]),
+            "/autologin status"
+        );
+        assert_eq!(rebuild_command_line(&["al".to_string()], &[]), "/al");
+        assert_eq!(rebuild_command_line(&["lmi".to_string()], &[]), "/lmi");
+    }
+
+    #[test]
+    fn lmi_alias_answers() {
+        let out = engine::command(None, "/lmi status").unwrap();
+        assert!(out.lines.iter().any(|l| l.contains("Server:")));
+        let out = engine::command(None, "/lmi help").unwrap();
+        assert!(out
+            .lines
+            .iter()
+            .any(|l| l.contains("/lmi - short for /autologin")));
+    }
+
+    #[test]
+    fn registered_usages_are_answered() {
+        for usage in REGISTERED_USAGES {
+            let line = usage
+                .replace("<password:text>", "hunter2")
+                .replace("<which:word>", "login")
+                .replace("<seconds:integer>", "5")
+                .replace("<pattern:text>", "please login");
+            assert!(
+                engine::command(None, &line).is_some(),
+                "usage not answered: {usage}"
+            );
+        }
     }
 }

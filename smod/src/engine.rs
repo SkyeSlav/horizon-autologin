@@ -15,7 +15,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const ID: &str = "autologin";
 pub const NAME: &str = "LetMeIn";
-pub const VERSION: &str = "1.2.0";
+pub const VERSION: &str = "1.2.1";
 pub const DESCRIPTION: &str = "Logs you in on join when a password is saved and consent is given, and watches for login/register prompts in chat, in the action bar and on the boss bar, per server.";
 
 /// Settings keys, one file per key under the mod's data folder.
@@ -713,6 +713,7 @@ const HELP: &[&str] = &[
     "/autologin toggle login|register - auto-detect on/off",
     "/autologin status - this server, saved password, consent, patterns",
     "/al - short for /autologin",
+    "/lmi - short for /autologin",
 ];
 
 /// A command the player typed, without its slash. None when it is not one
@@ -722,7 +723,10 @@ pub fn command(key: Option<(&str, &str)>, line: &str) -> Option<CommandOut> {
     let mut words = line.split_whitespace();
     let first = words.next()?;
     // /al is a short alias for /autologin.
-    let first = if first == "al" { "autologin" } else { first };
+    let first = match first {
+        "al" | "lmi" => "autologin",
+        _ => first,
+    };
     if first != "autologin" && first != "autoregister" {
         return None;
     }
