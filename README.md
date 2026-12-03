@@ -28,7 +28,7 @@ build is the `.smod` below — the `.hmod` is frozen at 1.1.8, see
 
 > **Releases:** grab the ready-built file from the
 > [latest release](https://github.com/SkyeSlav/letmein/releases/latest)
-> — no build needed. `letmein-1.2.0.smod` is the Sunrise native build
+> — no build needed. `letmein-1.2.1.smod` is the Sunrise native build
 > (SDK `814d486a`, game 26.3). It loads on Starling Preview 7.
 
 - **Auto Login on Join** — when a password is saved for the server and
@@ -63,8 +63,10 @@ build is the `.smod` below — the `.hmod` is frozen at 1.1.8, see
   is saved only when the `/register` is actually sent, so a cancelled
   registration leaves no credential behind.
 - **Manual Commands** — `/autologin`, `/autoregister`,
-  `/autologin allow`, `/autologin set <password>`. `/al` is a short
-  alias for `/autologin`.
+  `/autologin allow`, `/autologin set <password>`. `/al` and `/lmi` are
+  short aliases for `/autologin`.
+- **Two-color chat** — chat lines carry an amber bold `[LetMeIn]` tag
+  and a moon-grey message.
 - **Configurable Patterns** — change what counts as a login/register prompt
   without rebuilding, with `/autologin pattern ...` or the settings page.
 
@@ -72,11 +74,11 @@ Manual triggers are the slash commands `/autologin` and `/autoregister`.
 
 ## Install
 
-### Sunrise (`.smod`, 1.2.0)
+### Sunrise (`.smod`, 1.2.1)
 
 Targets Starling; also compatible with Sunrise (Starling's upstream).
 
-Download `letmein-1.2.0.smod` from the
+Download `letmein-1.2.1.smod` from the
 [latest release](https://github.com/SkyeSlav/letmein/releases/latest),
 then install it in the Sunrise launcher: Mods > Installed > Add from
 source > Local `.smod` file. Or copy it into the instance's
@@ -94,7 +96,7 @@ Build it from this repo if you want (needs Rust 1.99+ and the
 `cargo sunrise-mod` tool; the tool fetches the pinned SDK itself):
 
 ```sh
-cd smod && cargo sunrise-mod build   # target/sunrise-mod/letmein-1.2.0.smod
+cd smod && cargo sunrise-mod build   # target/sunrise-mod/letmein-1.2.1.smod
 ```
 
 ## Commands
@@ -118,6 +120,7 @@ All commands are typed in chat (`/autologin ...`).
   consent is recorded, the patterns and the delay.
 - `/autologin help` — lists the commands.
 - `/al` — short for `/autologin`, with the same subcommands.
+- `/lmi` — short for `/autologin`, with the same subcommands.
 
 The settings page (Options > Mods > LetMeIn) has the auto-login /
 auto-register toggles, the delay (0–30s slider) and debug messages.
@@ -210,7 +213,7 @@ not a cryptographic secret.
 
 ## Layout
 
-- `smod/`: the 1.2.0 native `.smod` (Rust crate on the Sunrise mod API):
+- `smod/`: the 1.2.1 native `.smod` (Rust crate on the Sunrise mod API):
   `src/engine.rs` is the shared logic with its unit tests,
   `src/lib.rs` the hooks, `sunrise-mod.toml` the manifest and pins.
 - `hmod/`: the frozen 1.1.8 `.hmod` source.
