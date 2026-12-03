@@ -1,0 +1,18 @@
+id = "autologin"
+name = "LetMeIn"
+version = "1.2.0"
+description = "Logs you in on join when a password is saved and consent is given, and watches for login/register prompts in chat, in the action bar and on the boss bar, per server."
+authors = ["SkyeSlav"]
+license = "MIT"
+license_url = "https://github.com/SkyeSlav/horizon-autologin/blob/main/LICENSE"
+homepage = "https://github.com/SkyeSlav/horizon-autologin"
+issues = "https://github.com/SkyeSlav/horizon-autologin/issues"
+# A native mod: Rust in src/, compiled by `cargo sunrise-mod build` against the game build [native] pins, beside data/ and assets/.
+side = "client"
+api = "0.2"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+sunrise = "814d486a73389a36d02a4e5b1e04e43edd13a439"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
