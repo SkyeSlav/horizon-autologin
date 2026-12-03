@@ -3,23 +3,26 @@
 <p align="center"><img src="logo.png" alt="LetMeIn logo: a padlock with an amber keyhole inside a white loop on a dark background" width="180"></p>
 
 <p align="center">
-
-  <a href="https://github.com/SkyeSlav/letmein/releases/latest"><img src="https://img.shields.io/github/v/release/SkyeSlav/letmein" 
-alt="Latest release"></a>
-
-  <a href="https://github.com/SkyeSlav/letmein/actions/workflows/release.yml"><img 
-src="https://github.com/SkyeSlav/letmein/actions/workflows/release.yml/badge.svg" alt="Release build status"></a>
-
+  <a href="https://github.com/SkyeSlav/letmein/releases/latest"><img src="https://img.shields.io/github/v/release/SkyeSlav/letmein" alt="Latest release"></a>
+  <a href="https://github.com/SkyeSlav/letmein/actions/workflows/release.yml"><img src="https://github.com/SkyeSlav/letmein/actions/workflows/release.yml/badge.svg" alt="Release build status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/SkyeSlav/letmein" alt="License: MIT"></a>
-
+  <a href="https://github.com/SkyeSlav/letmein/commits/main"><img src="https://img.shields.io/github/last-commit/SkyeSlav/letmein" alt="Last commit"></a>
 </p>
 
-Auto Login & Auto Register as a native Sunrise mod (Rust): logs you in
+<p align="center">
+  <a href="https://github.com/SkyeSlav/letmein/stargazers"><img src="https://img.shields.io/github/stars/SkyeSlav/letmein" alt="Stars"></a>
+  <a href="https://github.com/SkyeSlav/letmein/releases/latest"><img src="https://img.shields.io/github/downloads/SkyeSlav/letmein/total" alt="Downloads"></a>
+  <a href="https://github.com/SkyeSlav/letmein"><img src="https://img.shields.io/github/languages/top/SkyeSlav/letmein" alt="Top language"></a>
+  <a href="https://github.com/starling-client/starling"><img src="https://img.shields.io/badge/Starling-Preview%207-1f1e48" alt="Built for Starling Preview 7"></a>
+</p>
+
+Auto Login & Auto Register for Starling (Rust): logs you in
 on join when a password is saved for the server and you have allowed it
 there, and watches for login/register prompts in chat, in title text and
 in the action bar to register you when there is none.
 
-Originally built for Horizon; now a Sunrise native mod. The current
+Built for Starling. The `.smod` is a Sunrise native mod, so it also
+runs on Sunrise (Starling's upstream). Originally built for Horizon; the current
 build is the `.smod` below — the `.hmod` is frozen at 1.1.8, see
 [Legacy (.hmod)](#legacy-hmod).
 
@@ -70,6 +73,8 @@ Manual triggers are the slash commands `/autologin` and `/autoregister`.
 ## Install
 
 ### Sunrise (`.smod`, 1.2.0)
+
+Targets Starling; also compatible with Sunrise (Starling's upstream).
 
 Download `letmein-1.2.0.smod` from the
 [latest release](https://github.com/SkyeSlav/letmein/releases/latest),
@@ -176,14 +181,6 @@ Patterns are free text, so they are set with the commands above.
   formats keep them in different folders; re-save with
   `/autologin set <password>`. Passwords saved by the earlier `.smod`
   do carry over.
-
-## To do
-
-- [ ] **Sunrise registry submission.** The `.smod` is on GitHub; the
-  registry listing is not filed yet.
-- [ ] **Consent dialog.** The allow notice is chat text for now; a
-  proper in-game dialog needs Starling to carry the screen API the
-  Sunrise build already has.
 
 ## Security
 
