@@ -1,32 +1,37 @@
-# horizon-autologin
+# LetMeIn
 
-> Soon to be renamed to **LetMeIn**.
-
-<p align="center"><img src="logo.png" alt="horizon-autologin logo: a padlock with an amber keyhole inside a white loop on a dark background" width="180"></p>
+<p align="center"><img src="logo.png" alt="LetMeIn logo: a padlock with an amber keyhole inside a white loop on a dark background" width="180"></p>
 
 <p align="center">
-  <a href="https://github.com/SkyeSlav/horizon-autologin/releases/latest"><img src="https://img.shields.io/github/v/release/SkyeSlav/horizon-autologin" alt="Latest release"></a>
-  <a href="https://github.com/SkyeSlav/horizon-autologin/actions/workflows/release.yml"><img src="https://github.com/SkyeSlav/horizon-autologin/actions/workflows/release.yml/badge.svg" alt="Release build status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/SkyeSlav/horizon-autologin" alt="License: MIT"></a>
+
+  <a href="https://github.com/SkyeSlav/letmein/releases/latest"><img src="https://img.shields.io/github/v/release/SkyeSlav/letmein" 
+alt="Latest release"></a>
+
+  <a href="https://github.com/SkyeSlav/letmein/actions/workflows/release.yml"><img 
+src="https://github.com/SkyeSlav/letmein/actions/workflows/release.yml/badge.svg" alt="Release build status"></a>
+
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/SkyeSlav/letmein" alt="License: MIT"></a>
+
 </p>
 
-Auto Login & Auto Register as a native Horizon mod (Rust): logs you in
+Auto Login & Auto Register as a native Sunrise mod (Rust): logs you in
 on join when a password is saved for the server and you have allowed it
 there, and watches for login/register prompts in chat, in title text and
 in the action bar to register you when there is none.
 
-> **Releases:** grab the ready-built files from the
-> [latest release](https://github.com/SkyeSlav/horizon-autologin/releases/latest)
-> — no build needed. `autologin-1.1.8.hmod` is for the Horizon launcher
-> (0.2.70+). The `.hnmod` (Starling 0.8.0) build was discontinued after
-> 1.1.1; `.hmod` only from 1.1.2.
+Originally built for Horizon; now a Sunrise native mod. The current
+build is the `.smod` below — the `.hmod` is frozen at 1.1.8, see
+[Legacy (.hmod)](#legacy-hmod).
+
+> **Releases:** grab the ready-built file from the
+> [latest release](https://github.com/SkyeSlav/letmein/releases/latest)
+> — no build needed. `letmein-1.2.0.smod` is the Sunrise native build
+> (SDK `814d486a`, game 26.3). It loads on Starling Preview 7.
 
 - **Auto Login on Join** — when a password is saved for the server and
   account and consent is recorded for that server, it sends `/login`
   shortly after joining, with no prompt needed, once per connection.
-  (The `.hmod` cannot see title text, but that no longer matters for
-  login: a saved password logs in on join whatever channel the server
-  prompts on.) Turning auto-login off cancels a login that is still
+  Turning auto-login off cancels a login that is still
   waiting out its delay.
 - **Consent, once per server** — nothing is sent automatically until
   you allow it on that server. The mod shows a notice first, naming the
@@ -40,12 +45,14 @@ in the action bar to register you when there is none.
   mod sends nothing there: no auto-login, no auto-register, no saved
   passwords looked up.
 - **Prompt Detection** — watches incoming chat, title text, the
-  action bar and the boss bar for login/register prompts, for the
-  register case below. (The `.hmod` cannot see title text: the mod API
-  has no title hook, so a title-only register prompt is caught by the
-  `.hnmod` only.)
+  action bar and the boss bar for login/register prompts. The `.smod`
+  reads titles and boss bars with the Sunrise API, so a title-only
+  register prompt is caught too — the old `.hmod` could not see title
+  text at all.
 - **Password Storage** — saves passwords per server + player (see
-  [Security](#security)).
+  [Security](#security)). Passwords and consent saved by the earlier
+  `.smod` carry over to this build; passwords saved by the `.hmod`
+  do not (different folders — re-save with `/autologin set`).
 - **Auto Registration** — when the server asks you to register and no
   password is saved, it first asks you to allow it on that server; once
   allowed, it generates a random password (default length 6, `a-z0-9`)
@@ -58,49 +65,36 @@ in the action bar to register you when there is none.
 - **Configurable Patterns** — change what counts as a login/register prompt
   without rebuilding, with `/autologin pattern ...` or the settings page.
 
-Manual triggers are the slash commands `/autologin` and `/autoregister`
-(Horizon's command hook).
-
-## Formats
-
-Two builds, same behaviour, different launchers:
-
-- **1.1.8 `.hmod`** (`hmod/`): the native mod for the Horizon launcher
-  (0.2.70+) and the registry. Pinned to Horizon Nightly 2026-11-18
-  (`0b14f8ac`, game 26.3). Detection uses the typed
-  `client_chat_received` hook, overlay (action-bar) lines included, plus
-  the boss bar's name through `customize_boss_event_progress`;
-  passwords live in the mod's data files
-  (`horizon-mod-data/autologin/`); the settings page holds the toggles and
-  the delay. `/autologin` and `/autoregister` are declared to the chat
-  tree, so they colour and complete. Title text is not visible to this
-  build: the mod API has no title hook.
-- **`.hnmod` (Starling 0.8.0): discontinued after 1.1.1.** The
-  `.hnmod` build read chat, title, subtitle and action-bar packets
-  directly; it is no longer published or tested, `.hmod` only from 1.1.2.
+Manual triggers are the slash commands `/autologin` and `/autoregister`.
 
 ## Install
 
-### Horizon launcher (`.hmod`, 1.1.8)
+### Sunrise (`.smod`, 1.2.0)
 
-Build it from this repo (needs Rust 1.99+ and the `cargo-horizon-mod`
-tool; the tool fetches the pinned SDK itself):
+Download `letmein-1.2.0.smod` from the
+[latest release](https://github.com/SkyeSlav/letmein/releases/latest),
+then install it in the Sunrise launcher: Mods > Installed > Add from
+source > Local `.smod` file. Or copy it into the instance's
+`sunrise-native-mods/` folder and add `mod.autologin:true` to
+`sunrise-mods.txt` in the same game folder. You can also install
+straight from this repo (Add from source > Repository); the launcher
+builds it from `smod/`.
+
+Newly installed mods are off by default — enable it on the Mods page.
+First install shows a trust notice: a native `.smod` runs unsandboxed
+on your machine, so the launcher asks you to confirm it comes from a
+source you trust. The install must allow native code.
+
+Build it from this repo if you want (needs Rust 1.99+ and the
+`cargo sunrise-mod` tool; the tool fetches the pinned SDK itself):
 
 ```sh
-cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
-cd hmod && cargo horizon-mod build   # target/horizon-mod/autologin.hmod
+cd smod && cargo sunrise-mod build   # target/sunrise-mod/letmein-1.2.0.smod
 ```
-
-Then put `autologin-1.1.8.hmod` (the release file; a local build produces
-`autologin.hmod` — same file, rename it if you like) in the instance's
-`horizon-mods/` folder and add
-`mod.autologin:true` to `horizon-mods.txt` in the same game folder — or run
-`horizon-launcher native-build hmod --instance "<instance>" --trust-native-code`.
 
 ## Commands
 
-All commands are typed in chat, without needing a slash in front of the
-name when the game completes them (`/autologin ...`).
+All commands are typed in chat (`/autologin ...`).
 
 - `/autologin` — log in now with the saved password for this server.
 - `/autoregister` — register now with a new generated password (saved for
@@ -120,11 +114,9 @@ name when the game completes them (`/autologin ...`).
 - `/autologin help` — lists the commands.
 - `/al` — short for `/autologin`, with the same subcommands.
 
-The settings page (Options > Mods > Auto Login) has the auto-login /
+The settings page (Options > Mods > LetMeIn) has the auto-login /
 auto-register toggles, the delay (0–30s slider) and debug messages.
-Patterns are free text, so they are set with the commands above. (The
-1.1.2 `.hnmod` page has the same toggles as buttons and cycles the delay
-through 0, 1, 2, 3, 5s.)
+Patterns are free text, so they are set with the commands above.
 
 ## How it works
 
@@ -154,22 +146,17 @@ through 0, 1, 2, 3, 5s.)
   and saves it only when the `/register` is actually sent, so the next
   join logs in with no prompt. A login prompt with no password saved
   has nothing to send.
-  Login prompts come as SystemChat from auth plugins; PlayerChat and
-  DisguisedChat are watched too. The `.hmod` reads them through the
-  `client_chat_received` hook (chat and action bar) and
-  `customize_boss_event_progress` (boss bar names) — titles have no hook;
-  the `.hnmod` injects into the game's packet handling and reads all four.
-  If the server's prompt words differ, set the patterns to match them.
+- Login prompts come as SystemChat from auth plugins; PlayerChat and
+  DisguisedChat are watched too. The `.smod` reads them through the
+  `client_chat_received` hook (chat and action bar), polls title and
+  boss-bar text through the Sunrise API, and reads boss bar names —
+  so all four channels are covered. If the server's prompt words
+  differ, set the patterns to match them.
 - Sending uses the game's own command path, so commands are signed the way
   a typed command is.
 
 ## Limitations
 
-- **Title and subtitle prompts are not read.** The mod API has no hook
-  for title text, so a server that prompts only via title or subtitle
-  will not trigger auto-register. Chat, action-bar and
-  boss-bar prompts are read. Login is unaffected: a saved password
-  logs in on join with no prompt needed, once consent is given.
 - **Consent is per server and account.** Nothing is sent automatically
   until you allow it on that server, once, with the notice shown first.
   A password saved by 1.1.5 or earlier has no consent record, so the
@@ -185,31 +172,24 @@ through 0, 1, 2, 3, 5s.)
   unless the disable-once-logged-in / disable-once-registered settings
   are turned off. The promptless login is consumed once per connection
   regardless, so it cannot repeat and trip a rate limit.
-- **Passwords saved by the old `.hnmod` do not carry over.** The two
+- **Passwords saved by the `.hmod` do not carry over.** The two
   formats keep them in different folders; re-save with
-  `/autologin set <password>`.
+  `/autologin set <password>`. Passwords saved by the earlier `.smod`
+  do carry over.
 
 ## To do
 
-- [ ] **Auto Login 1.1.8 listed on the registry.** The registry entry is
-  pending review of
-  [PR #1770](https://github.com/horizon-rust/horizon-mods/pull/1770).
-- [ ] **Title/subtitle read in the mod API.** Proposed in
-  [PR #19476](https://github.com/horizon-rust/horizon/pull/19476)
-  (client reads of the HUD titles and boss bars).
-- [ ] **Starling carries the hook into a release.** The API change has to
-  sync from Horizon into Starling before any mod can use it.
-- [ ] **Title prompts in a future Auto Login version.** Once the hook is
-  in Starling, a new version can read title and subtitle prompts the same
-  way it already reads chat, action-bar and boss-bar prompts.
+- [ ] **Sunrise registry submission.** The `.smod` is on GitHub; the
+  registry listing is not filed yet.
+- [ ] **Consent dialog.** The allow notice is chat text for now; a
+  proper in-game dialog needs Starling to carry the screen API the
+  Sunrise build already has.
 
 ## Security
 
 Passwords are stored **in plain text on the device**, one line per
-server in `server:username:password` format. Here they live in one file per the game's own per-mod storage: the `.hnmod` keeps it at
-(`horizon-mods/.horizon-mod-data/autologin/passwords`), the `.hmod` at
-(`horizon-mod-data/autologin/passwords`) — different folders, so passwords
-saved by one format are not seen by the other. Anyone with access
+server in `server:username:password` format. Here they live in the
+mod's own config files. Anyone with access
 to the device's files can read them. Do not reuse a password that matters
 elsewhere; use a password made just for that server. Nothing is ever sent
 anywhere except as the `/login` / `/register` commands to the server you
@@ -220,22 +200,28 @@ Generated passwords come from a hand-rolled xorshift PRNG seeded from the
 clock (std only, no dependencies): fine for a per-server game password,
 not a cryptographic secret.
 
+## Legacy (.hmod)
+
+- **1.1.8 `.hmod`** (`hmod/`): the native mod for the Horizon launcher
+  (0.2.70+) and the Horizon registry. Pinned to Horizon Nightly 2026-11-18
+  (`0b14f8ac`, game 26.3). Frozen — no new work goes here; new work is
+  the `.smod` above. It cannot see title text (the Horizon mod API has
+  no title hook) and it keeps passwords in
+  `horizon-mod-data/autologin/`, a different folder from the `.smod`.
+- **`.hnmod` (Starling 0.8.0): discontinued after 1.1.1.** No longer
+  published or tested.
+
 ## Layout
 
-- `hmod/`: the 1.1.8 native `.hmod` (Rust crate on the mod API):
+- `smod/`: the 1.2.0 native `.smod` (Rust crate on the Sunrise mod API):
   `src/engine.rs` is the shared logic with its unit tests,
-  `src/lib.rs` the hooks, `horizon-mod.toml` the manifest and pins.
-- `mixins/autologin/engine/`: the 1.1.8 mod's own crate (std only), with
-  its unit tests — prompts, delay, once-per-join, commands, password
-  storage. Same logic as `hmod/src/engine.rs`, adapted to the old
-  settings storage.
-- `mixins/autologin/*.rs`: one small hook adapter per hook point
-  (packet, tick, command, commands, list, settings).
-- `mixins/autologin/horizon-mixin.toml`: where each hook goes.
+  `src/lib.rs` the hooks, `sunrise-mod.toml` the manifest and pins.
+- `hmod/`: the frozen 1.1.8 `.hmod` source.
+- `mixins/autologin/`: the old mixin build of the same logic.
 - `compatibility.json`: the Horizon and horizon-mixins pins.
 - `tools/package.py`: makes the `.hnmod`.
 - `horizon-registry.toml`: name, summary, description, authors and
-  license for the registry entry.
+  license for the Horizon registry entry.
 
 ## License
 
