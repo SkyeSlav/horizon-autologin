@@ -1,0 +1,11 @@
+summary = "Auto login and auto register for Starling, with per-server consent."
+description = """
+Auto Login & Auto Register for Starling: logs you in on join when a password is saved for the server and you have allowed it there, and watches for login/register prompts in chat, in title text, in the action bar and on the boss bar to register you when there is none.
+
+Consent is recorded once per server and account: nothing is sent automatically until you allow it there. A saved password without consent stays inactive. Auto-register generates a random password and saves it only when the `/register` is actually sent. Passwords are keyed by server and account UUID and stored in plain text on the device, so use a password made just for that server.
+
+Commands: `/autologin`, `/autoregister`, `/al` and `/lmi`. Chat lines carry an amber bold `[LetMeIn]` tag and a moon-grey message. Built for Starling; also runs on Sunrise (Starling's upstream).
+"""
+categories = ["utility"]
+homepage = "https://github.com/SkyeSlav/letmein"
+issues = "https://github.com/SkyeSlav/letmein/issues"
